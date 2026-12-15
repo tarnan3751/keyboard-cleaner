@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !isRunningTests else { return }
 
+        quitOtherInstances()
+
         statusItemController = StatusItemController()
 
         if permissions.hasAccessibilityAccess {
@@ -26,6 +28,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
+    /// Two copies would both grab the keyboard and fall out of step with each
+    /// other, so the one opened last takes over.
+    private func quitOtherInstances() {
+        guard let bundleIdentifier = Bundle.main.bundleIdentifier else { return }
+
+        let ownProcess = ProcessInfo.processInfo.processIdentifier
+
+        NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
+            .filter { $0.processIdentifier != ownProcess }
+            .forEach { $0.terminate() }
     }
 
     private func activate() {
