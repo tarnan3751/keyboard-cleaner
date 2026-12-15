@@ -4,6 +4,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let permissions = PermissionsService()
 
     private var statusItemController: StatusItemController?
+    private var overlayController: LockOverlayController?
     private var viewModel: LockViewModel?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -31,12 +32,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        // The shortcut is detected inside the event tap callback, which has to
+        // return quickly, so the interface catches up on the next run loop pass.
         viewModel.onStateChange = { [weak self] isLocked in
-            self?.statusItemController?.update(isLocked: isLocked)
+            DispatchQueue.main.async {
+                self?.statusItemController?.update(isLocked: isLocked)
+                self?.overlayController?.update(isLocked: isLocked)
+            }
         }
 
         statusItemController?.showLockMenu(chord: chord) { [weak viewModel] in
             viewModel?.toggleLock()
+        }
+
+        overlayController = LockOverlayController(chord: chord) { [weak viewModel] in
+            guard let viewModel, viewModel.isLocked else { return }
+
+            viewModel.toggleLock()
         }
 
         self.viewModel = viewModel

@@ -4,7 +4,9 @@ A lightweight macOS menu bar app that locks the keyboard so you can clean it wit
 
 ## Usage
 
-Press **~ + Left Shift + Delete** to lock the keyboard, and press it again to unlock. You can also toggle the lock from the menu bar icon, since the trackpad and mouse keep working while the keyboard is locked.
+Press **~ + Left Shift + Delete** to lock the keyboard, and press it again to unlock. You can also lock it from the menu bar icon.
+
+While the keyboard is locked, an overlay covers every screen with a reminder of the shortcut. The trackpad and mouse keep working, so you can also click the overlay's Unlock button.
 
 ## Requirements
 
