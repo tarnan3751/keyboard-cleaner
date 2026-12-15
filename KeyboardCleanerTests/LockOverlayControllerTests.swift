@@ -46,7 +46,7 @@ final class LockOverlayControllerTests: XCTestCase {
         let labels = overlay.descendants(ofType: NSTextField.self).map(\.stringValue)
 
         XCTAssertTrue(labels.contains("Keyboard Locked"))
-        XCTAssertTrue(labels.contains("Press ~ + Left Shift + Delete to unlock"))
+        XCTAssertTrue(labels.contains("Press Left Shift + ~ + Delete to unlock"))
     }
 
     func testUnlockButtonAsksToUnlock() throws {
