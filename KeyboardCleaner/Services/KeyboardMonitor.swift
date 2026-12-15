@@ -32,6 +32,7 @@ final class KeyboardMonitor: KeyboardMonitoring {
     private var keysAppsSawGoDown: Set<UInt16> = []
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
+    private var activity: NSObjectProtocol?
 
     init(chord: KeyChord = .default) {
         chordKeys = chord.keyCodes
@@ -65,6 +66,13 @@ final class KeyboardMonitor: KeyboardMonitoring {
         eventTap = tap
         runLoopSource = source
 
+        // Every keystroke on the Mac waits for this process, so it must not be
+        // slowed down by App Nap while it sits in the background.
+        activity = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
+            reason: "Filtering keyboard input"
+        )
+
         return true
     }
 
@@ -79,8 +87,13 @@ final class KeyboardMonitor: KeyboardMonitoring {
 
         CFMachPortInvalidate(eventTap)
 
+        if let activity {
+            ProcessInfo.processInfo.endActivity(activity)
+        }
+
         self.eventTap = nil
         runLoopSource = nil
+        activity = nil
         forgetKeys()
     }
 
