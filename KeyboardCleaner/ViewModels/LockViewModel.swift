@@ -16,6 +16,15 @@ final class LockViewModel {
         monitor.start()
     }
 
+    /// Stops watching the keyboard, which also unlocks it.
+    func stop() {
+        monitor.stop()
+
+        if isLocked {
+            toggleLock()
+        }
+    }
+
     func toggleLock() {
         isLocked.toggle()
         onStateChange?(isLocked)

@@ -43,6 +43,15 @@ final class LockViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.keyboardMonitorShouldBlockInput(monitor))
     }
 
+    func testStoppingUnlocksAndStopsTheMonitor() {
+        viewModel.toggleLock()
+
+        viewModel.stop()
+
+        XCTAssertFalse(viewModel.isLocked)
+        XCTAssertTrue(monitor.isStopped)
+    }
+
     func testReportsEveryStateChange() {
         var states: [Bool] = []
         viewModel.onStateChange = { states.append($0) }
@@ -57,10 +66,13 @@ final class LockViewModelTests: XCTestCase {
 private final class FakeKeyboardMonitor: KeyboardMonitoring {
     weak var delegate: KeyboardMonitorDelegate?
     var canStart = true
+    private(set) var isStopped = false
 
     func start() -> Bool {
         canStart
     }
 
-    func stop() {}
+    func stop() {
+        isStopped = true
+    }
 }

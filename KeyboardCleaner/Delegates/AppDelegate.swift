@@ -15,7 +15,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if permissions.hasAccessibilityAccess {
             activate()
         } else {
-            requestAccessibilityAccess()
+            showPermissionMenu()
+            permissions.requestAccessibilityAccess()
+        }
+
+        permissions.observeAccessibilityAccess { [weak self] hasAccess in
+            self?.accessibilityAccessDidChange(hasAccess)
         }
     }
 
@@ -54,16 +59,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.viewModel = viewModel
     }
 
-    private func requestAccessibilityAccess() {
+    /// Lets go of the keyboard. macOS can stop delivering input to the whole
+    /// Mac while an app it no longer trusts still has a live event tap, so
+    /// this has to happen as soon as access is taken away.
+    private func deactivate() {
+        viewModel?.stop()
+        viewModel = nil
+
+        overlayController?.update(isLocked: false)
+        overlayController = nil
+
+        statusItemController?.update(isLocked: false)
+        showPermissionMenu()
+    }
+
+    private func accessibilityAccessDidChange(_ hasAccess: Bool) {
+        if hasAccess {
+            // The event tap is only reliable in a process that launched with access.
+            permissions.relaunch()
+        } else {
+            deactivate()
+        }
+    }
+
+    private func showPermissionMenu() {
         statusItemController?.showPermissionMenu { [weak self] in
             self?.permissions.openAccessibilitySettings()
-        }
-
-        permissions.requestAccessibilityAccess()
-
-        // The event tap is only reliable in a process that launched with access.
-        permissions.waitForAccessibilityAccess { [weak self] in
-            self?.permissions.relaunch()
         }
     }
 
