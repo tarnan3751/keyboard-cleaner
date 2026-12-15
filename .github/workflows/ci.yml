@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project KeyboardCleaner.xcodeproj \
+            -scheme KeyboardCleaner \
+            -destination 'platform=macOS'
