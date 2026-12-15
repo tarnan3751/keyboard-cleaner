@@ -64,11 +64,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             viewModel?.toggleLock()
         }
 
-        overlayController = LockOverlayController(chord: chord) { [weak viewModel] in
-            guard let viewModel, viewModel.isLocked else { return }
+        overlayController = LockOverlayController(
+            chord: chord,
+            onUnlock: { [weak viewModel] in
+                guard let viewModel, viewModel.isLocked else { return }
 
-            viewModel.toggleLock()
-        }
+                viewModel.toggleLock()
+            },
+            onKeyEvent: { [weak viewModel] event in
+                guard let keyEvent = event.cgEvent else { return }
+
+                viewModel?.keyEventReachedApp(keyEvent)
+            }
+        )
 
         self.viewModel = viewModel
     }

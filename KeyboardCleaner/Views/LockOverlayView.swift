@@ -3,7 +3,17 @@ import AppKit
 /// What the lock overlay shows: a reminder of the unlock shortcut, and a
 /// button for unlocking with the mouse in case the shortcut can't be used.
 final class LockOverlayView: NSVisualEffectView {
+    /// Called with each key press and release the overlay receives.
+    var onKeyEvent: ((NSEvent) -> Void)?
+    /// Called when the last of the keys the overlay saw go down has come up.
+    var onKeysReleased: (() -> Void)?
+
+    var hasKeysDown: Bool {
+        !keysDown.isEmpty
+    }
+
     private let onUnlock: () -> Void
+    private var keysDown: Set<UInt16> = []
 
     init(chord: KeyChord, onUnlock: @escaping () -> Void) {
         self.onUnlock = onUnlock
@@ -43,6 +53,28 @@ final class LockOverlayView: NSVisualEffectView {
 
     /// Stray clicks stop here instead of reaching whatever is behind the overlay.
     override func mouseDown(with event: NSEvent) {}
+
+    // Key presses only arrive here when the overlay had to take the keyboard
+    // focus from a password field. macOS hides those presses from the event
+    // tap, so they are passed on from here instead.
+
+    override var acceptsFirstResponder: Bool {
+        true
+    }
+
+    override func keyDown(with event: NSEvent) {
+        keysDown.insert(event.keyCode)
+        onKeyEvent?(event)
+    }
+
+    override func keyUp(with event: NSEvent) {
+        keysDown.remove(event.keyCode)
+        onKeyEvent?(event)
+
+        if keysDown.isEmpty {
+            onKeysReleased?()
+        }
+    }
 
     private func makeIcon() -> NSImageView {
         let configuration = NSImage.SymbolConfiguration(pointSize: 56, weight: .medium)

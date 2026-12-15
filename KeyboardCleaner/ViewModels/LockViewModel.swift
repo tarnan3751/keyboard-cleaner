@@ -1,3 +1,5 @@
+import CoreGraphics
+
 /// Holds the lock state and decides whether keyboard input gets through.
 final class LockViewModel {
     private(set) var isLocked = false
@@ -28,6 +30,12 @@ final class LockViewModel {
     func toggleLock() {
         isLocked.toggle()
         onStateChange?(isLocked)
+    }
+
+    /// Takes a key press or release that reached the app without going
+    /// through the monitor, so the shortcut still works then.
+    func keyEventReachedApp(_ event: CGEvent) {
+        monitor.receive(event)
     }
 }
 

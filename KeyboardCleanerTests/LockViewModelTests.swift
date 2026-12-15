@@ -1,3 +1,4 @@
+import CoreGraphics
 import XCTest
 @testable import KeyboardCleaner
 
@@ -52,6 +53,14 @@ final class LockViewModelTests: XCTestCase {
         XCTAssertTrue(monitor.isStopped)
     }
 
+    func testPassesOnKeyEventsThatReachedTheApp() throws {
+        let event = try XCTUnwrap(CGEvent(keyboardEventSource: nil, virtualKey: 50, keyDown: true))
+
+        viewModel.keyEventReachedApp(event)
+
+        XCTAssertEqual(monitor.receivedEvents.count, 1)
+    }
+
     func testReportsEveryStateChange() {
         var states: [Bool] = []
         viewModel.onStateChange = { states.append($0) }
@@ -67,6 +76,7 @@ private final class FakeKeyboardMonitor: KeyboardMonitoring {
     weak var delegate: KeyboardMonitorDelegate?
     var canStart = true
     private(set) var isStopped = false
+    private(set) var receivedEvents: [CGEvent] = []
 
     func start() -> Bool {
         canStart
@@ -74,5 +84,9 @@ private final class FakeKeyboardMonitor: KeyboardMonitoring {
 
     func stop() {
         isStopped = true
+    }
+
+    func receive(_ event: CGEvent) {
+        receivedEvents.append(event)
     }
 }

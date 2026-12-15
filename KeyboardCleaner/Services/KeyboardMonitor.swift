@@ -97,6 +97,13 @@ final class KeyboardMonitor: KeyboardMonitoring {
         forgetKeys()
     }
 
+    func receive(_ event: CGEvent) {
+        // Modifier changes still come through the tap, even then.
+        guard event.type == .keyDown || event.type == .keyUp else { return }
+
+        _ = process(event, type: event.type) { _ in }
+    }
+
     /// Decides what happens to one event from the tap.
     ///
     /// - Parameter post: Sends an extra event to apps ahead of this one.

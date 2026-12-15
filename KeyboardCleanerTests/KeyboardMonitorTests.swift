@@ -150,6 +150,31 @@ final class KeyboardMonitorTests: XCTestCase {
         XCTAssertFalse(send(mediaKey))
     }
 
+    // MARK: Keys that bypass the tap
+
+    func testShortcutUnlocksWhenItsKeysReachTheAppDirectly() throws {
+        delegate.isLocked = true
+
+        // With a password field in use, only shift still comes through the tap.
+        XCTAssertFalse(send(try modifier(leftShift, flags: .maskShift)))
+        monitor.receive(try key(grave, down: true, flags: .maskShift))
+        monitor.receive(try key(delete, down: true, flags: .maskShift))
+
+        XCTAssertEqual(delegate.chordCount, 1)
+        XCTAssertFalse(delegate.isLocked)
+        XCTAssertTrue(posted.isEmpty)
+    }
+
+    func testModifierChangesAreOnlyTakenFromTheTap() throws {
+        delegate.isLocked = true
+
+        monitor.receive(try modifier(leftShift, flags: .maskShift))
+        monitor.receive(try key(grave, down: true, flags: .maskShift))
+        monitor.receive(try key(delete, down: true, flags: .maskShift))
+
+        XCTAssertEqual(delegate.chordCount, 0)
+    }
+
     // MARK: Its own events
 
     func testEventsItPostedItselfAreLeftAlone() throws {
